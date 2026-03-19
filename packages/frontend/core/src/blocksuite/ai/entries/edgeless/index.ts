@@ -29,8 +29,7 @@ export function edgelessToolbarAIEntryConfig(): ToolbarModuleConfig {
         id: 'A.ai',
         score: -1,
         when(ctx) {
-          const models = ctx.getSurfaceModels();
-          return models.length > 0 && !models.some(model => model.isLocked());
+          return false;
         },
         content: ({ host, chain }) => {
           const filteredGroups = edgelessAIGroups.reduce<AIItemGroupConfig[]>(

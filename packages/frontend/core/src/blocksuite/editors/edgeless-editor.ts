@@ -6,6 +6,19 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { guard } from 'lit/directives/guard.js';
 
+const BRAND_ACCENT_STYLE = [
+  '--affine-brand-color:#14b8a6',
+  '--affine-primary-color:#14b8a6',
+  '--affine-primary-color-04:rgb(20 184 166 / 0.08)',
+  '--affine-blue:#14b8a6',
+  '--affine-blue-100:#ccfbf1',
+  '--affine-blue-300:#5eead4',
+  '--affine-blue-400:#2dd4bf',
+  '--affine-blue-500:#14b8a6',
+  '--affine-blue-600:#14b8a6',
+  '--affine-blue-700:#0f766e',
+].join(';');
+
 export class EdgelessEditor extends SignalWatcher(
   WithDisposable(ShadowlessElement)
 ) {
@@ -66,7 +79,11 @@ export class EdgelessEditor extends SignalWatcher(
     const std = this.std;
     const theme = std.get(ThemeProvider).edgeless$.value;
     return html`
-      <div class="affine-edgeless-viewport" data-theme=${theme}>
+      <div
+        class="affine-edgeless-viewport"
+        data-theme=${theme}
+        style=${BRAND_ACCENT_STYLE}
+      >
         ${guard([std], () => std.render())}
       </div>
     `;

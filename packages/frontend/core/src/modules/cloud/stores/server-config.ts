@@ -24,6 +24,13 @@ const NETWORK_ERROR_PATTERNS = [
   /err_[a-z_]+/i,
 ];
 
+function stripCopilotFeature<T extends { features: ServerFeature[] }>(config: T): T {
+  return {
+    ...config,
+    features: config.features.filter(feature => feature !== ServerFeature.Copilot),
+  };
+}
+
 function mapServerConfigError(error: unknown) {
   const userFriendlyError = UserFriendlyError.fromAny(error);
   if (
@@ -86,12 +93,15 @@ export class ServerConfigStore extends Store {
             },
           },
         });
-        return {
+        return stripCopilotFeature({
           ...serverConfigData.serverConfig,
           ...oauthProvidersData.serverConfig,
-        };
+        });
       }
-      return { ...serverConfigData.serverConfig, oauthProviders: [] };
+      return stripCopilotFeature({
+        ...serverConfigData.serverConfig,
+        oauthProviders: [],
+      });
     } catch (error) {
       throw mapServerConfigError(error);
     }

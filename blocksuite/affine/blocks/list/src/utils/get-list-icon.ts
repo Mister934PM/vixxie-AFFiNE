@@ -23,10 +23,26 @@ const getListDeep = (model: ListBlockModel): number => {
 };
 
 const BulletIcons = [
-  BulletedList01Icon({ width: '24px', height: '24px' }),
-  BulletedList02Icon({ width: '24px', height: '24px' }),
-  BulletedList03Icon({ width: '24px', height: '24px' }),
-  BulletedList04Icon({ width: '24px', height: '24px' }),
+  BulletedList01Icon({
+    width: '24px',
+    height: '24px',
+    style: 'color: var(--affine-blue-700)',
+  }),
+  BulletedList02Icon({
+    width: '24px',
+    height: '24px',
+    style: 'color: var(--affine-blue-700)',
+  }),
+  BulletedList03Icon({
+    width: '24px',
+    height: '24px',
+    style: 'color: var(--affine-blue-700)',
+  }),
+  BulletedList04Icon({
+    width: '24px',
+    height: '24px',
+    style: 'color: var(--affine-blue-700)',
+  }),
 ];
 
 export function getListIcon(
@@ -59,7 +75,7 @@ export function getListIcon(
         @click=${onClick}
       >
         ${model.props.checked
-          ? CheckBoxCheckSolidIcon({ style: 'color: #1E96EB' })
+          ? CheckBoxCheckSolidIcon({ style: 'color: var(--affine-blue-600)' })
           : CheckBoxUnIcon()}
       </div>`;
     case 'toggle':

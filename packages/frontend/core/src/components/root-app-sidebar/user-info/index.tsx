@@ -79,7 +79,6 @@ const OperationMenu = () => {
       <Account />
       <Divider />
       <CloudUsage />
-      {serverFeatures?.copilot ? <AIUsage /> : null}
       <Divider />
       <TeamList />
       <AccountMenu />

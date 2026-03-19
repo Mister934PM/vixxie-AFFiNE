@@ -70,11 +70,11 @@ export class RowSelectCheckbox extends SignalWatcher(
       selected: this.isSelected$.value,
     });
     return html`
-      <div class="${classString}">
-        ${this.isSelected$.value
-          ? CheckBoxCheckSolidIcon({ style: `color:#1E96EB` })
-          : CheckBoxUnIcon()}
-      </div>
+        <div class="${classString}">
+          ${this.isSelected$.value
+            ? CheckBoxCheckSolidIcon({ style: `color:var(--affine-blue-600)` })
+            : CheckBoxUnIcon()}
+        </div>
     `;
   }
 }

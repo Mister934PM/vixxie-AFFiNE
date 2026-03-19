@@ -42,6 +42,8 @@ export class AIViewExtension extends ViewExtensionProvider<AIViewOptions> {
 
   override setup(context: ViewExtensionContext, options?: AIViewOptions) {
     super.setup(context, options);
+    // Vixxie self-host disables AFFiNE's built-in AI surfaces entirely.
+    return;
     if (!options?.enable) return;
     const framework = options.framework;
     if (!framework) return;
