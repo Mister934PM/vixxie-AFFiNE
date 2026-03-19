@@ -25,6 +25,57 @@ import { styleMap } from 'lit/directives/style-map.js';
 
 import { getAttachmentBlob } from './utils';
 
+async function readVideoSize(blob: Blob): Promise<{ width: number; height: number }> {
+  const objectUrl = URL.createObjectURL(blob);
+
+  try {
+    const video = document.createElement('video');
+    const size = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+      const cleanup = () => {
+        video.onloadedmetadata = null;
+        video.onerror = null;
+        video.removeAttribute('src');
+        video.load();
+      };
+
+      video.preload = 'metadata';
+      video.muted = true;
+      video.playsInline = true;
+      video.onloadedmetadata = () => {
+        const width = video.videoWidth;
+        const height = video.videoHeight;
+        cleanup();
+
+        if (!width || !height) {
+          reject(new Error('Video metadata is missing dimensions.'));
+          return;
+        }
+
+        resolve({ width, height });
+      };
+      video.onerror = () => {
+        cleanup();
+        reject(new Error('Failed to read video metadata.'));
+      };
+      video.src = objectUrl;
+    });
+    return size;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function fitVideoBounds(width: number, height: number) {
+  const maxWidth = EMBED_CARD_WIDTH.video;
+  const maxHeight = EMBED_CARD_HEIGHT.video;
+  const scale = Math.min(maxWidth / width, maxHeight / height);
+
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}
+
 export type AttachmentEmbedConfig = {
   name: string;
   /**
@@ -214,10 +265,26 @@ const embedConfig: AttachmentEmbedConfig[] = [
     shouldShowStatus: true,
     check: (model, maxFileSize) =>
       model.props.type.startsWith('video/') && model.props.size <= maxFileSize,
-    action: model => {
+    action: async model => {
       const bound = Bound.deserialize(model.props.xywh);
-      bound.w = EMBED_CARD_WIDTH.video;
-      bound.h = EMBED_CARD_HEIGHT.video;
+      const blob = await getAttachmentBlob(model);
+
+      if (blob) {
+        try {
+          const { width, height } = await readVideoSize(blob);
+          const fitted = fitVideoBounds(width, height);
+          bound.w = fitted.width;
+          bound.h = fitted.height;
+        } catch (error) {
+          console.warn('Failed to preserve video aspect ratio, using default size.', error);
+          bound.w = EMBED_CARD_WIDTH.video;
+          bound.h = EMBED_CARD_HEIGHT.video;
+        }
+      } else {
+        bound.w = EMBED_CARD_WIDTH.video;
+        bound.h = EMBED_CARD_HEIGHT.video;
+      }
+
       model.store.updateBlock(model, {
         embed: true,
         style: 'video',
@@ -225,19 +292,30 @@ const embedConfig: AttachmentEmbedConfig[] = [
       });
     },
     render: (_, blobUrl) =>
-      html`<video
-        style=${styleMap({
-          display: 'flex',
-          objectFit: 'cover',
-          backgroundSize: 'cover',
-          width: '100%',
-          height: '100%',
-        })}
-        src=${blobUrl}
-        width="100%"
-        height="100%"
-        controls
-      ></video>`,
+      html`<div
+          style=${styleMap({
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '100%',
+            height: '100%',
+            background: '#000',
+          })}
+        >
+          <video
+            style=${styleMap({
+              display: 'block',
+              width: 'auto',
+              height: 'auto',
+              maxWidth: '100%',
+              maxHeight: '100%',
+              objectFit: 'contain',
+              background: '#000',
+            })}
+            src=${blobUrl}
+            controls
+          ></video>
+        </div>`,
   },
   {
     name: 'audio',

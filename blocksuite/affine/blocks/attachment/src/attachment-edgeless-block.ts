@@ -29,9 +29,11 @@ export class AttachmentEdgelessBlockComponent extends toGfxBlockComponent(
   override renderGfxBlock() {
     const { style$ } = this.model.props;
     const cardStyle = style$.value ?? AttachmentBlockStyles[1];
-    const width = EMBED_CARD_WIDTH[cardStyle];
-    const height = EMBED_CARD_HEIGHT[cardStyle];
     const bound = this.model.elementBound;
+    const width =
+      cardStyle === 'video' ? bound.w : EMBED_CARD_WIDTH[cardStyle];
+    const height =
+      cardStyle === 'video' ? bound.h : EMBED_CARD_HEIGHT[cardStyle];
     const scaleX = bound.w / width;
     const scaleY = bound.h / height;
 
