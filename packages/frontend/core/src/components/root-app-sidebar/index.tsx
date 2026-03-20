@@ -16,7 +16,13 @@ import type { Workspace } from '@affine/core/modules/workspace';
 import { useI18n } from '@affine/i18n';
 import { track } from '@affine/track';
 import type { Store } from '@blocksuite/affine/store';
-import { AllDocsIcon, ImportIcon, JournalIcon, SettingsIcon } from '@blocksuite/icons/rc';
+import {
+  AiOutlineIcon,
+  AllDocsIcon,
+  ImportIcon,
+  JournalIcon,
+  SettingsIcon,
+} from '@blocksuite/icons/rc';
 import { useLiveData, useService, useServices } from '@toeverything/infra';
 import type { ReactElement } from 'react';
 import { memo, useCallback } from 'react';
@@ -81,7 +87,21 @@ const AllDocsButton = () => {
 };
 
 const AIChatButton = () => {
-  return null;
+  const { workbenchService } = useServices({
+    WorkbenchService,
+  });
+  const workbench = workbenchService.workbench;
+  const aiChatActive = useLiveData(
+    workbench.location$.selector(location => location.pathname === '/chat')
+  );
+
+  return (
+    <MenuLinkItem icon={<AiOutlineIcon />} active={aiChatActive} to={'/chat'}>
+      <span data-testid="ai-chat">
+        Intelligence
+      </span>
+    </MenuLinkItem>
+  );
 };
 
 /**

@@ -54,6 +54,9 @@ import * as styles from './index.css';
 
 type CopilotSession = Awaited<ReturnType<CopilotClient['getSession']>>;
 
+const getPinnedSessionStorageKey = (workspaceId: string) =>
+  `vixxie.affine.pinned-chat.${workspaceId}`;
+
 function useCopilotClient() {
   const graphqlService = useService(GraphQLService);
   const eventSourceService = useService(EventSourceService);
@@ -107,6 +110,22 @@ export const Component = () => {
   const workbench = useService(WorkbenchService).workbench;
 
   const workspaceId = useService(WorkspaceService).workspace.id;
+  const currentSessionId = currentSession?.sessionId ?? null;
+
+  useEffect(() => {
+    const storageKey = getPinnedSessionStorageKey(workspaceId);
+    if (currentSession?.pinned) {
+      window.localStorage.setItem(storageKey, currentSession.sessionId);
+      return;
+    }
+
+    if (
+      currentSession &&
+      window.localStorage.getItem(storageKey) === currentSession.sessionId
+    ) {
+      window.localStorage.removeItem(storageKey);
+    }
+  }, [currentSession, workspaceId]);
 
   useEffect(() => {
     hasRestoredPinnedSessionRef.current = false;
@@ -172,7 +191,6 @@ export const Component = () => {
     setIsOpeningSession(true);
     try {
       setCurrentSession(null);
-      reMountChatContent();
       const session = await client.createSessionWithHistory({
         workspaceId,
         promptName: 'Chat With AFFiNE AI' satisfies PromptKey,
@@ -193,7 +211,6 @@ export const Component = () => {
       try {
         const session = await client.getSession(workspaceId, sessionId);
         setCurrentSession(session);
-        reMountChatContent();
         chatTool?.closeHistoryMenu();
       } catch (error) {
         console.error(error);
@@ -261,17 +278,22 @@ export const Component = () => {
           sessionToDelete.sessionId === currentSession?.sessionId,
         onActiveSessionDeleted: () => {
           setCurrentSession(null);
-          reMountChatContent();
         },
       }),
     [
       client,
       currentSession?.sessionId,
       notificationService,
-      reMountChatContent,
       t,
     ]
   );
+
+  useEffect(() => {
+    if (!isBodyProvided) {
+      return;
+    }
+    reMountChatContent();
+  }, [currentSessionId, isBodyProvided, reMountChatContent]);
 
   // init or update ai-chat-content
   useEffect(() => {
@@ -407,6 +429,27 @@ export const Component = () => {
     const controller = new AbortController();
     const loadPinnedSession = async () => {
       try {
+        const storageKey = getPinnedSessionStorageKey(workspaceId);
+        const rememberedSessionId = window.localStorage.getItem(storageKey);
+
+        if (rememberedSessionId) {
+          const rememberedSession = await client.getSession(
+            workspaceId,
+            rememberedSessionId
+          );
+          if (controller.signal.aborted) {
+            return;
+          }
+          if (rememberedSession?.pinned) {
+            setCurrentSession(prev => {
+              if (prev) return prev;
+              return rememberedSession;
+            });
+            return;
+          }
+          window.localStorage.removeItem(storageKey);
+        }
+
         const sessions = await client.getSessions(
           workspaceId,
           {},
@@ -422,13 +465,10 @@ export const Component = () => {
           return;
         }
 
-        let shouldRemount = false;
         setCurrentSession(prev => {
           if (prev) return prev;
-          shouldRemount = true;
           return pinnedSession;
         });
-        if (shouldRemount) reMountChatContent();
       } catch (error) {
         if (controller.signal.aborted) {
           return;

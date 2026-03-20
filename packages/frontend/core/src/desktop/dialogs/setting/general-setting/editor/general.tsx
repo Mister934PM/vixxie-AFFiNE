@@ -11,12 +11,14 @@ import {
   Scrollable,
   Slider,
   Switch,
+  useConfirmModal,
 } from '@affine/component';
 import {
   SettingRow,
   SettingWrapper,
 } from '@affine/component/setting-components';
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
+import { ServerService } from '@affine/core/modules/cloud';
 import { DesktopApiService } from '@affine/core/modules/desktop-api';
 import {
   type EditorSettingSchema,
@@ -25,6 +27,7 @@ import {
   fontStyleOptions,
 } from '@affine/core/modules/editor-setting';
 import { SpellCheckSettingService } from '@affine/core/modules/editor-setting/services/spell-check-setting';
+import { FeatureFlagService } from '@affine/core/modules/feature-flag';
 import {
   type FontData,
   SystemFontFamilyService,
@@ -426,7 +429,61 @@ const NewDocDefaultModeSettings = () => {
 };
 
 const AISettings = () => {
-  return null;
+  const t = useI18n();
+  const { openConfirmModal } = useConfirmModal();
+  const { featureFlagService, serverService } = useServices({
+    FeatureFlagService,
+    ServerService,
+  });
+  const serverFeatures = useLiveData(serverService.server.features$);
+  const enableAI = useLiveData(featureFlagService.flags.enable_ai.$);
+
+  const onAIChange = useCallback(
+    (checked: boolean) => {
+      featureFlagService.flags.enable_ai.set(checked);
+    },
+    [featureFlagService]
+  );
+  const onToggleAI = useCallback(
+    (checked: boolean) => {
+      openConfirmModal({
+        title: checked
+          ? t['com.affine.settings.editorSettings.general.ai.enable.title']()
+          : t['com.affine.settings.editorSettings.general.ai.disable.title'](),
+        description: checked
+          ? t[
+              'com.affine.settings.editorSettings.general.ai.enable.description'
+            ]()
+          : t[
+              'com.affine.settings.editorSettings.general.ai.disable.description'
+            ](),
+        confirmText: checked
+          ? t['com.affine.settings.editorSettings.general.ai.enable.confirm']()
+          : t[
+              'com.affine.settings.editorSettings.general.ai.disable.confirm'
+            ](),
+        cancelText: t['Cancel'](),
+        onConfirm: () => onAIChange(checked),
+        confirmButtonOptions: {
+          variant: checked ? 'primary' : 'error',
+        },
+      });
+    },
+    [openConfirmModal, t, onAIChange]
+  );
+
+  if (!serverFeatures?.copilot) {
+    return null;
+  }
+
+  return (
+    <SettingRow
+      name={t['com.affine.settings.editorSettings.general.ai.title']()}
+      desc={t['com.affine.settings.editorSettings.general.ai.description']()}
+    >
+      <Switch checked={enableAI} onChange={onToggleAI} />
+    </SettingRow>
+  );
 };
 
 const SpellCheckSettings = () => {

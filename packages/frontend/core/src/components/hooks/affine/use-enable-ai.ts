@@ -1,4 +1,8 @@
+import { ServerService } from '@affine/core/modules/cloud';
+import { useLiveData, useService } from '@toeverything/infra';
+
 export const useEnableAI = () => {
-  // Vixxie self-host disables AFFiNE's built-in Copilot UI.
-  return false;
+  const serverService = useService(ServerService);
+  useLiveData(serverService.server.features$);
+  return true;
 };

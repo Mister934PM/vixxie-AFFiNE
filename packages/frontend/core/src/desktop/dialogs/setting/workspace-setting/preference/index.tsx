@@ -13,6 +13,7 @@ import { FrameworkScope, useService } from '@toeverything/infra';
 import { useCallback } from 'react';
 
 import { DeleteLeaveWorkspace } from './delete-leave-workspace';
+import { AiSetting } from './ai';
 import { EnableCloudPanel } from './enable-cloud';
 import { LabelsPanel } from './labels';
 import { ProfilePanel } from './profile';
@@ -63,6 +64,7 @@ export const WorkspaceSettingDetail = ({
         </SettingRow>
       </SettingWrapper>
       <TemplateDocSetting />
+      <AiSetting />
       <SharingPanel />
       <SettingWrapper>
         <DeleteLeaveWorkspace onCloseSetting={onCloseSetting} />

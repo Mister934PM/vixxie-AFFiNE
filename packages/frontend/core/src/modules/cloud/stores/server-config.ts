@@ -5,7 +5,6 @@ import {
   oauthProvidersQuery,
   type ServerConfigQuery,
   serverConfigQuery,
-  ServerFeature,
 } from '@affine/graphql';
 import { Store } from '@toeverything/infra';
 
@@ -23,13 +22,6 @@ const NETWORK_ERROR_PATTERNS = [
   /ssl/i,
   /err_[a-z_]+/i,
 ];
-
-function stripCopilotFeature<T extends { features: ServerFeature[] }>(config: T): T {
-  return {
-    ...config,
-    features: config.features.filter(feature => feature !== ServerFeature.Copilot),
-  };
-}
 
 function mapServerConfigError(error: unknown) {
   const userFriendlyError = UserFriendlyError.fromAny(error);
@@ -93,15 +85,15 @@ export class ServerConfigStore extends Store {
             },
           },
         });
-        return stripCopilotFeature({
+        return {
           ...serverConfigData.serverConfig,
           ...oauthProvidersData.serverConfig,
-        });
+        };
       }
-      return stripCopilotFeature({
+      return {
         ...serverConfigData.serverConfig,
         oauthProviders: [],
-      });
+      };
     } catch (error) {
       throw mapServerConfigError(error);
     }

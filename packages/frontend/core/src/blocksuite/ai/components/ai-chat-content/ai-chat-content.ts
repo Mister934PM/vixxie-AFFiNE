@@ -337,6 +337,20 @@ export class AIChatContent extends SignalWatcher(
   }
 
   protected override updated(changedProperties: PropertyValues) {
+    if (
+      changedProperties.has('session') ||
+      changedProperties.has('workspaceId') ||
+      changedProperties.has('docId')
+    ) {
+      this.chatContextValue = {
+        ...this.chatContextValue,
+        messages: [],
+        status: 'idle',
+        error: null,
+      };
+      this.initChatContent().catch(console.error);
+    }
+
     // restore pinned chat scroll position
     if (
       changedProperties.has('host') &&
